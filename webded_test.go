@@ -24,7 +24,7 @@ func testServer(t *testing.T, command string, files ...string) (*httptest.Server
 	hash, _ := bcrypt.GenerateFromPassword([]byte("secret-pass"), bcrypt.MinCost)
 	au := newAuth(string(hash), false)
 	ap := &api{auth: au, files: files, enc: charmap.KOI8R, afterSave: "echo restarted $WEBDED_FILE"}
-	srv := httptest.NewServer(newHandler(au, ap, command))
+	srv := httptest.NewServer(newHandler(au, ap, nil, command))
 	t.Cleanup(srv.Close)
 	jar, _ := cookiejar.New(nil)
 	cl := &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error {

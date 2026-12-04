@@ -1,28 +1,29 @@
 [Unit]
-Description=WebDed - GoldED+ in the browser
+Description=WebDed+ - Fidonet mail in the browser, GoldED+ style
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-# Пользователь, от которого работает GoldED+ (владелец баз сообщений).
+# Пользователь, которому принадлежат базы сообщений.
 User=ftn
 Group=ftn
 Environment=HOME=/var/spool/ftn
-# Пароль и сертификат хранятся в /var/lib/webded (создаётся systemd).
+# Пароль, сертификат и счётчик MSGID хранятся в /var/lib/webded.
 StateDirectory=webded
 StateDirectoryMode=0700
 ExecStart=/usr/local/bin/webded \
   -listen :8443 \
   -state /var/lib/webded \
   -hosts 192.0.2.10 \
-  -cmd /usr/local/bin/golded \
-  -charset koi8-r \
-  -edit /var/spool/ftn/golded/golded.cfg
+  -fidoconfig /etc/ftn/config \
+  -golded-cfg /var/spool/ftn/golded/golded.cfg \
+  -send-cmd /usr/local/bin/ftn-send \
+  -cmd /usr/local/bin/golded
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=yes
-# ProtectSystem/ProtectHome не включены намеренно: GoldED+ пишет в базы
-# сообщений, исходящую почту и сокеты screen в /run/screen.
+# ProtectSystem/ProtectHome не включены намеренно: WebDed+ пишет в базы
+# сообщений, echotosslog и (через -send-cmd) в outbound.
 
 [Install]
 WantedBy=multi-user.target

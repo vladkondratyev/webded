@@ -40,6 +40,9 @@ type config struct {
 	edit     multiFlag
 	charset  string
 	after    string
+	fido     string
+	golded   string
+	sendCmd  string
 }
 
 // multiFlag — параметр, который можно указать несколько раз.
@@ -63,6 +66,9 @@ func main() {
 	flag.Var(&cfg.edit, "edit", "файл, который можно править в настройках (можно указать несколько раз)")
 	flag.StringVar(&cfg.charset, "charset", "koi8-r", "кодировка редактируемых файлов: koi8-r, koi8-u, cp866, cp1251, utf-8")
 	flag.StringVar(&cfg.after, "after-save", "", "команда sh после сохранения файла (например, перезапуск GoldED+)")
+	flag.StringVar(&cfg.fido, "fidoconfig", "/etc/ftn/config", "fidoconfig (Husky): список областей")
+	flag.StringVar(&cfg.golded, "golded-cfg", "/var/spool/ftn/golded/golded.cfg", "golded.cfg: имя, адрес, Origin, шаблон")
+	flag.StringVar(&cfg.sendCmd, "send-cmd", "", "команда «отправить почту» для Alt+Y (например /usr/local/bin/ftn-send)")
 	showVersion := flag.Bool("version", false, "показать версию")
 	flag.Parse()
 	if *showVersion {
@@ -83,10 +89,11 @@ func main() {
 	auth := newAuth(strings.TrimSpace(string(hash)), !cfg.insecure)
 	auth.passFile = passFile
 	api := &api{auth: auth, files: cfg.edit, enc: enc, afterSave: cfg.after}
+	mail := &mail{fidoPath: cfg.fido, goldedPath: cfg.golded, stateDir: cfg.stateDir, sendCmd: cfg.sendCmd}
 
 	srv := &http.Server{
 		Addr:              cfg.listen,
-		Handler:           newHandler(auth, api, cfg.command),
+		Handler:           newHandler(auth, api, mail, cfg.command),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
@@ -103,7 +110,7 @@ func main() {
 	log.Fatal(srv.ListenAndServeTLS("", ""))
 }
 
-func newHandler(auth *auth, api *api, command string) http.Handler {
+func newHandler(auth *auth, api *api, mail *mail, command string) http.Handler {
 	static, _ := fs.Sub(webFS, "web")
 	files := noCache(http.FileServerFS(static))
 	mux := http.NewServeMux()
@@ -117,6 +124,10 @@ func newHandler(auth *auth, api *api, command string) http.Handler {
 	mux.Handle("GET /", auth.require(files))
 	mux.Handle("GET /ws", auth.require(&termHandler{command: command}))
 	api.routes(mux)
+	if mail != nil {
+		mail.routes(mux, auth)
+	}
+	mux.Handle("GET /console", auth.require(serveFile(static, "console.html")))
 	return securityHeaders(mux)
 }
 

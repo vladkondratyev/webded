@@ -169,6 +169,7 @@
     term.focus();
   });
   document.getElementById("btn-full").addEventListener("click", fullscreen);
+  document.getElementById("btn-mail").addEventListener("click", function () { location.href = "/"; });
   document.getElementById("btn-logout").addEventListener("click", function () {
     document.getElementById("logout").submit();
   });

@@ -1,0 +1,54 @@
+/* Экран WebDed+: сетка символов в 16 цветах VGA, как текстовый режим. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+#screen {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  font-family: "Terminus", monospace;
+  white-space: pre;
+  color: #aaaaaa;
+  background: #000;
+  cursor: default;
+  user-select: text;
+}
+#screen span { display: inline-block; vertical-align: top; height: var(--ch, 18px); }
+
+/* Цвета: f0–f15 — текст, b0–b15 — фон. */
+.f0{color:#000000}.f1{color:#0000aa}.f2{color:#00aa00}.f3{color:#00aaaa}
+.f4{color:#aa0000}.f5{color:#aa00aa}.f6{color:#aa5500}.f7{color:#aaaaaa}
+.f8{color:#555555}.f9{color:#5555ff}.f10{color:#55ff55}.f11{color:#55ffff}
+.f12{color:#ff5555}.f13{color:#ff55ff}.f14{color:#ffff55}.f15{color:#ffffff}
+.b0{background:#000000}.b1{background:#0000aa}.b2{background:#00aa00}.b3{background:#00aaaa}
+.b4{background:#aa0000}.b5{background:#aa00aa}.b6{background:#aa5500}.b7{background:#aaaaaa}
+.b8{background:#555555}
+
+/* Поля редактора поверх экрана. */
+.ed-field, #ed-body {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font-family: "Terminus", monospace;
+  background: #000;
+  color: #ffffff;
+  caret-color: #ffff55;
+  box-sizing: border-box;
+}
+.ed-field:focus { background: #0000aa; }
+#ed-body {
+  color: #aaaaaa;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  scrollbar-width: none;
+  tab-size: 8;
+}
+#ed-body::-webkit-scrollbar { display: none; }
+#prompt-input { background: #00aaaa; color: #000; }
+[hidden] { display: none !important; }
