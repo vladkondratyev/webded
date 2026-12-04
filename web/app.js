@@ -347,7 +347,7 @@
   // GoldED+ пишет своё название в нижней строке («GoldED+/LNX 1.1.5 │ …»).
   // Поверх этих ячеек показываем «WebDed» теми же цветами. Поток данных не
   // меняется, поэтому теарлайны в тексте писем остаются как есть.
-  var BRAND = "WebDed";
+  var BRAND = "WebDed+";
   var brandRe = /GoldED\+\/[A-Z0-9]+ [0-9][0-9.]*\S*/;
   var brandEl = document.createElement("div");
   brandEl.id = "brand";

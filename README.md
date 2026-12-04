@@ -1,6 +1,8 @@
-# WebDed — GoldED+ в браузере
+# WebDed+ — GoldED+ в браузере
 
-WebDed открывает в браузере [GoldED+](https://golded-plus.sourceforge.net/), консольный редактор почты Fidonet, который уже работает на вашем узле. Вход защищён паролем, соединение идёт по HTTPS.
+<p align="center"><img src="docs/logo.png" alt="WebDed+" width="672"></p>
+
+WebDed+ открывает в браузере [GoldED+](https://golded-plus.sourceforge.net/), консольный редактор почты Fidonet, который уже работает на вашем узле. Вход защищён паролем, соединение идёт по HTTPS.
 
 WebDed **не переписывает GoldED+**. На сервере он запускает тот же GoldED+, что и при входе по SSH, и передаёт его экран в браузер. Поэтому:
 
@@ -8,7 +10,9 @@ WebDed **не переписывает GoldED+**. На сервере он за�
 - используются текущие базы сообщений (JAM, Squish и др.), `golded.cfg`, шаблоны, нодлист и `goldkeys.cfg`;
 - сеанс общий с SSH: письмо можно начать в консоли и дописать в браузере, и наоборот.
 
-> WebDed — независимый проект. Он не связан с авторами GoldED+ и не содержит его кода: GoldED+ должен быть уже установлен на сервере.
+> **В разработке:** собственный веб-интерфейс почты в стиле GoldED+ — Go-бэкенд читает и пишет базы JAM напрямую (`internal/jam`, `internal/config`, `internal/ftn`): список областей, чтение, ответы с цитатами по шаблону `golded.tpl`, lastread, общий с GoldED+.
+
+> WebDed+ — независимый проект. Он не связан с авторами GoldED+ и не содержит его кода: GoldED+ должен быть уже установлен на сервере.
 
 ## Как это устроено
 
@@ -208,7 +212,7 @@ go run . -insecure-http -listen 127.0.0.1:8080 -state ./tmp -cmd /bin/bash
 
 ## Лицензии
 
-- WebDed — [MIT](LICENSE).
+- WebDed+ — [MIT](LICENSE). Логотип (`docs/logo.png`, рисуется `web/logo.js`) — часть проекта, та же лицензия.
 - [xterm.js](https://github.com/xtermjs/xterm.js) и xterm-addon-fit — MIT, см. `web/vendor/LICENSE-*.txt`.
 - [Terminus (TTF)](https://files.ax86.net/terminus-ttf/) — SIL Open Font License 1.1, см. `web/fonts/OFL-Terminus.txt`. Шрифт поставляется без изменений.
 - Go-библиотеки: creack/pty (MIT), gorilla/websocket (BSD-2-Clause), golang.org/x/crypto, x/term, x/text, x/sys (BSD-3-Clause).

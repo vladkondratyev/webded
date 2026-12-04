@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>WebDed+ logo</title>
+<!-- Генератор картинки docs/logo.png для README: откройте в браузере и
+     сохраните холст, или снимите скриншот headless-браузером. -->
+<link rel="stylesheet" href="../web/fonts/fonts.css">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="logo"></canvas>
+<script src="../web/logo.js"></script>
+<script>
+document.fonts.load('18px "Terminus"').then(function () {
+  WebDedLogo.draw(document.getElementById("logo"), {
+    cell: 14,
+    color: "#aaaa00",
+    frame: "#aaaaaa",
+    font: '18px "Terminus", monospace',
+    textColor: "#ffffff",
+    scale: 2,
+    lines: ["WebDed+ — GoldED+ в браузере", "https://github.com/vladkondratyev/webded"]
+  });
+  document.title = "ready";
+});
+</script>
+</body>
+</html>

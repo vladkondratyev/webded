@@ -1,6 +1,6 @@
 {
-  "name": "WebDed — GoldED+ в браузере",
-  "short_name": "WebDed",
+  "name": "WebDed+ — GoldED+ в браузере",
+  "short_name": "WebDed+",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
