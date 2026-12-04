@@ -23,11 +23,10 @@ html, body {
 }
 #overlay[hidden] { display: none; }
 #overlay .box {
-  background: #aa0000;
-  color: #ffffff;
-  border: 4px double #ffffff;
+  background: #000000;
+  color: #ff5555;
+  border: 4px double #aaaaaa;
   padding: 16px 24px;
-  box-shadow: 16px 16px 0 #000;
   text-align: center;
 }
 #overlay .hint { color: #ffff55; margin-top: 8px; }
@@ -63,16 +62,15 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.75);
   font: 16px/20px "Terminus", monospace;
 }
 #settings[hidden] { display: none; }
 #settings .win {
   position: relative;
-  background: #0000aa;
+  background: #000000;
   color: #ffffff;
   border: 4px double #ffffff;
-  box-shadow: 16px 16px 0 #000;
   padding: 20px 20px 12px;
   width: min(900px, 92vw);
   max-height: 88vh;
@@ -85,12 +83,12 @@ html, body {
   left: 50%;
   transform: translateX(-50%);
   padding: 0 4px;
-  background: #0000aa;
+  background: #000000;
   color: #ffff55;
   white-space: nowrap;
 }
 #settings .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-#settings .tabs button { background: #0000aa; color: #aaaaaa; }
+#settings .tabs button { background: #000000; color: #aaaaaa; }
 #settings .tabs button.active { background: #aaaaaa; color: #000; }
 #settings #set-close { margin-left: auto; color: #55ff55; }
 #settings section { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
@@ -108,12 +106,12 @@ html, body {
 #settings button { background: #aaaaaa; color: #000; padding: 0 8px; cursor: pointer; }
 #settings button:hover, #settings button:focus { background: #00aaaa; color: #fff; }
 #settings input[type=number], #settings input[type=password], #settings select {
-  background: #000; color: #fff; padding: 2px 6px;
+  background: #222222; color: #fff; padding: 2px 6px;
 }
 #settings input:focus, #settings select:focus { background: #00aaaa; color: #000; }
 #settings input[type=checkbox] { accent-color: #00aaaa; }
 #settings textarea {
-  background: #000;
+  background: #111111;
   color: #aaaaaa;
   caret-color: #ffff55;
   padding: 4px 8px;
@@ -126,3 +124,14 @@ html, body {
 
 /* Фиксированный размер экрана — по центру */
 body.fixed #term { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+/* «WebDed» поверх названия GoldED+ в строке состояния */
+#brand {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
+  font-family: "Terminus", monospace;
+}
+#brand[hidden] { display: none; }

@@ -343,6 +343,69 @@
       .catch(function (e) { status("p-status", e.message, true); });
   });
 
+  // ── Название в строке состояния ────────────────────────────────────
+  // GoldED+ пишет своё название в нижней строке («GoldED+/LNX 1.1.5 │ …»).
+  // Поверх этих ячеек показываем «WebDed» теми же цветами. Поток данных не
+  // меняется, поэтому теарлайны в тексте писем остаются как есть.
+  var BRAND = "WebDed";
+  var brandRe = /GoldED\+\/[A-Z0-9]+ [0-9][0-9.]*\S*/;
+  var brandEl = document.createElement("div");
+  brandEl.id = "brand";
+  brandEl.hidden = true;
+
+  function cellColor(cell, fg) {
+    var pal = PALETTES[settings.palette] || VGA;
+    var isDefault = fg ? cell.isFgDefault() : cell.isBgDefault();
+    var isPalette = fg ? cell.isFgPalette() : cell.isBgPalette();
+    var v = fg ? cell.getFgColor() : cell.getBgColor();
+    if (isDefault) return fg ? pal[7] : pal[0];
+    if (isPalette) {
+      if (v < 16) return pal[v];
+      return null; // 256 цветов — оставляем как есть
+    }
+    return "#" + ("00000" + v.toString(16)).slice(-6);
+  }
+
+  function updateBrand() {
+    var buf = term.buffer.active;
+    var y = term.rows - 1;
+    var line = buf.getLine(buf.viewportY + y);
+    var text = line ? line.translateToString(false) : "";
+    var m = brandRe.exec(text);
+    var screenEl = term.element && term.element.querySelector(".xterm-screen");
+    if (!m || !screenEl) { brandEl.hidden = true; return; }
+    if (brandEl.parentNode !== screenEl) screenEl.appendChild(brandEl);
+
+    var cell = line.getCell(m.index);
+    var fg = cell.isInverse() ? cellColor(cell, false) : cellColor(cell, true);
+    var bg = cell.isInverse() ? cellColor(cell, true) : cellColor(cell, false);
+    var cw = screenEl.clientWidth / term.cols;
+    var ch = screenEl.clientHeight / term.rows;
+    var len = m[0].length;
+    var label = BRAND.length <= len ? BRAND + " ".repeat(len - BRAND.length) : BRAND.slice(0, len);
+
+    brandEl.textContent = label;
+    brandEl.style.left = (m.index * cw) + "px";
+    brandEl.style.top = (y * ch) + "px";
+    brandEl.style.width = (len * cw) + "px";
+    brandEl.style.height = ch + "px";
+    brandEl.style.lineHeight = ch + "px";
+    brandEl.style.fontSize = term.options.fontSize + "px";
+    brandEl.style.color = fg || "";
+    brandEl.style.background = bg || "";
+    brandEl.style.fontWeight = cell.isBold() ? "bold" : "normal";
+    brandEl.hidden = false;
+  }
+
+  var brandPending = false;
+  function scheduleBrand() {
+    if (brandPending) return;
+    brandPending = true;
+    requestAnimationFrame(function () { brandPending = false; updateBrand(); });
+  }
+  term.onRender(scheduleBrand);
+  term.onResize(scheduleBrand);
+
   // ── Запуск ─────────────────────────────────────────────────────────
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 
