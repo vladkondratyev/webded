@@ -1,0 +1,128 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: "Terminus", monospace;
+}
+#term {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+}
+#term .xterm-viewport { overflow-y: hidden !important; }
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  font: 16px/20px "Terminus", monospace;
+}
+#overlay[hidden] { display: none; }
+#overlay .box {
+  background: #aa0000;
+  color: #ffffff;
+  border: 4px double #ffffff;
+  padding: 16px 24px;
+  box-shadow: 16px 16px 0 #000;
+  text-align: center;
+}
+#overlay .hint { color: #ffff55; margin-top: 8px; }
+
+/* Кнопки в правом верхнем углу, видны только при наведении. */
+#bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 10;
+}
+#bar:hover { opacity: 1; }
+#bar button {
+  font: 16px/16px "Terminus", monospace;
+  background: #aaaaaa;
+  color: #000;
+  border: 0;
+  padding: 2px 6px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+#bar button:hover { background: #00aaaa; color: #fff; }
+#bar { opacity: 0.35; }
+
+/* Панель настроек в стиле окон GoldED+ */
+#settings {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  font: 16px/20px "Terminus", monospace;
+}
+#settings[hidden] { display: none; }
+#settings .win {
+  position: relative;
+  background: #0000aa;
+  color: #ffffff;
+  border: 4px double #ffffff;
+  box-shadow: 16px 16px 0 #000;
+  padding: 20px 20px 12px;
+  width: min(900px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+#settings .wtitle {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  background: #0000aa;
+  color: #ffff55;
+  white-space: nowrap;
+}
+#settings .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+#settings .tabs button { background: #0000aa; color: #aaaaaa; }
+#settings .tabs button.active { background: #aaaaaa; color: #000; }
+#settings #set-close { margin-left: auto; color: #55ff55; }
+#settings section { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#settings section[hidden] { display: none; }
+#settings label { color: #ffff55; display: flex; gap: 12px; align-items: center; }
+#settings label.chk { color: #ffffff; }
+#settings .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#settings .note { color: #55ffff; margin: 4px 0 0; min-height: 20px; white-space: pre-wrap; }
+#settings .note.err { color: #ff5555; }
+#settings button, #settings input, #settings select, #settings textarea {
+  font: inherit;
+  border: 0;
+  outline: none;
+}
+#settings button { background: #aaaaaa; color: #000; padding: 0 8px; cursor: pointer; }
+#settings button:hover, #settings button:focus { background: #00aaaa; color: #fff; }
+#settings input[type=number], #settings input[type=password], #settings select {
+  background: #000; color: #fff; padding: 2px 6px;
+}
+#settings input:focus, #settings select:focus { background: #00aaaa; color: #000; }
+#settings input[type=checkbox] { accent-color: #00aaaa; }
+#settings textarea {
+  background: #000;
+  color: #aaaaaa;
+  caret-color: #ffff55;
+  padding: 4px 8px;
+  height: 55vh;
+  resize: none;
+  tab-size: 8;
+}
+#settings textarea:focus { color: #ffffff; }
+#settings #f-list { min-width: 0; flex: 1; }
+
+/* Фиксированный размер экрана — по центру */
+body.fixed #term { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }

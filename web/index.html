@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebDed</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="term"></div>
+<div id="overlay" hidden>
+  <div class="box">
+    <div id="ov-msg">Соединение потеряно.</div>
+    <div class="hint">Enter — переподключиться · GoldED+ продолжает работать на сервере</div>
+  </div>
+</div>
+<div id="bar">
+  <button id="btn-settings" title="Настройки WebDed">⚙</button>
+  <button id="btn-full" title="Полный экран: браузер не перехватывает клавиши (выход — удерживать Esc)">⛶</button>
+  <button id="btn-logout" title="Выйти из WebDed">⏻</button>
+</div>
+<div id="settings" hidden>
+  <div class="win" role="dialog" aria-label="Настройки WebDed">
+    <div class="wtitle">╡ Настройки WebDed ╞</div>
+    <div class="tabs">
+      <button data-tab="screen" class="active">Экран</button>
+      <button data-tab="files">Конфиги</button>
+      <button data-tab="security">Пароль</button>
+      <button id="set-close" title="Закрыть (Esc)">[■]</button>
+    </div>
+
+    <section data-tab="screen">
+      <label>Размер шрифта <input id="s-font" type="number" min="10" max="40" step="1"></label>
+      <label>Палитра
+        <select id="s-palette">
+          <option value="vga">VGA (как в DOS-консоли)</option>
+          <option value="linux">Консоль Linux</option>
+          <option value="amber">Янтарный монитор</option>
+          <option value="green">Зелёный монитор</option>
+        </select>
+      </label>
+      <label>Размер экрана
+        <select id="s-size">
+          <option value="fit">По размеру окна</option>
+          <option value="80x25">80×25</option>
+          <option value="80x50">80×50</option>
+          <option value="132x50">132×50</option>
+        </select>
+      </label>
+      <label>Курсор
+        <select id="s-cursor">
+          <option value="underline">Подчёркивание</option>
+          <option value="block">Блок</option>
+          <option value="bar">Черта</option>
+        </select>
+      </label>
+      <label class="chk"><input id="s-blink" type="checkbox"> мигающий курсор</label>
+      <label class="chk"><input id="s-meta" type="checkbox"> Option на Mac работает как Alt</label>
+      <p class="note">Эти настройки хранятся в этом браузере.</p>
+    </section>
+
+    <section data-tab="files" hidden>
+      <div class="row">
+        <select id="f-list"></select>
+        <button id="f-reload">[ Открыть заново ]</button>
+        <button id="f-save">[ Сохранить ]</button>
+      </div>
+      <textarea id="f-text" spellcheck="false" wrap="off"></textarea>
+      <p class="note" id="f-status"></p>
+    </section>
+
+    <section data-tab="security" hidden>
+      <label>Текущий пароль <input id="p-cur" type="password" autocomplete="current-password"></label>
+      <label>Новый пароль <input id="p-new" type="password" autocomplete="new-password" minlength="8"></label>
+      <label>Ещё раз <input id="p-new2" type="password" autocomplete="new-password" minlength="8"></label>
+      <div class="row">
+        <button id="p-save">[ Сменить пароль ]</button>
+        <button id="p-logout-all">[ Выйти на других устройствах ]</button>
+      </div>
+      <p class="note" id="p-status"></p>
+    </section>
+  </div>
+</div>
+<form id="logout" method="post" action="/logout" hidden></form>
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

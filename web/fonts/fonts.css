@@ -1,0 +1,13 @@
+/* Terminus (TTF), SIL Open Font License 1.1, см. OFL-Terminus.txt */
+@font-face {
+  font-family: "Terminus";
+  src: url("TerminusTTF.ttf") format("truetype");
+  font-weight: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Terminus";
+  src: url("TerminusTTF-Bold.ttf") format("truetype");
+  font-weight: bold;
+  font-display: block;
+}
