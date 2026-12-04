@@ -38,14 +38,15 @@ input {
   width: 100%;
   font: inherit;
   color: #ffffff;
-  background: #222222;
+  background: #000000;
   border: 0;
+  box-shadow: inset 0 0 0 1px #555555;
   padding: 4px 8px;
   margin-bottom: 16px;
   outline: none;
   caret-color: #ffff55;
 }
-input:focus { background: #00aaaa; color: #000; }
+input:focus { box-shadow: inset 0 0 0 1px #aaaaaa; }
 button {
   font: inherit;
   color: #000;
@@ -54,5 +55,9 @@ button {
   padding: 2px 12px;
   cursor: pointer;
 }
-button:focus, button:hover { background: #00aaaa; color: #ffffff; outline: none; }
+button:focus, button:hover { background: #ffffff; color: #000000; outline: none; }
 .err { color: #ff5555 !important; }
+.win p.lang { margin: 12px 0 0; color: #555555; text-align: right; }
+.lang a { color: #aaaaaa; text-decoration: none; padding: 0 2px; }
+.lang a:hover, .lang a:focus { background: #aaaaaa; color: #000000; outline: none; }
+.lang a.active { color: #ffffff; }

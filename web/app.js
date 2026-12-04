@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  var tr = window.WebDedI18n.tr;
 
   // ── Палитры ────────────────────────────────────────────────────────
   var NAMES = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
@@ -127,9 +128,9 @@
       // Если сессия входа истекла, отправляем на страницу входа.
       fetch("/app.css", { redirect: "manual", cache: "no-store" }).then(function (r) {
         if (r.type === "opaqueredirect" || r.status === 401) location.href = "/login";
-        else showOverlay("Сеанс GoldED+ отключён (вход с другого места или выход из программы).");
+        else showOverlay(tr("Сеанс GoldED+ отключён (вход с другого места или выход из программы)."));
       }, function () {
-        showOverlay("Нет связи с сервером.");
+        showOverlay(tr("Нет связи с сервером."));
       });
     };
   }
@@ -184,9 +185,9 @@
       opt.body = JSON.stringify(body);
     }
     return fetch(path, opt).then(function (r) {
-      if (r.status === 401) { location.href = "/login"; throw new Error("нужно войти заново"); }
+      if (r.status === 401) { location.href = "/login"; throw new Error(tr("нужно войти заново")); }
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.error || ("ошибка " + r.status));
+        if (!r.ok) throw new Error(j.error ? tr(j.error) : tr("ошибка {0}", r.status));
         return j;
       });
     });
@@ -220,7 +221,7 @@
   }
 
   function closePanel() {
-    if (fileDirty && !confirm("Изменения в файле не сохранены. Закрыть?")) return;
+    if (fileDirty && !confirm(tr("Изменения в файле не сохранены. Закрыть?"))) return;
     panel.hidden = true;
     term.focus();
   }
@@ -258,6 +259,8 @@
   $("s-cursor").addEventListener("change", function () { applySetting("cursor", this.value); });
   $("s-blink").addEventListener("change", function () { applySetting("blink", this.checked); });
   $("s-meta").addEventListener("change", function () { applySetting("optionAsAlt", this.checked); });
+  $("s-lang").value = window.WebDedI18n.lang;
+  $("s-lang").addEventListener("change", function () { window.WebDedI18n.setLang(this.value); });
 
   // Конфиги: редактор файлов, разрешённых на сервере параметром -edit.
   var filesLoaded = false, fileDirty = false, fileMtime = null, canRestart = false;
@@ -269,7 +272,7 @@
       var sel = $("f-list");
       sel.innerHTML = "";
       if (!j.files.length) {
-        status("f-status", "Нет файлов для правки. Добавьте их параметром -edit при запуске WebDed.", true);
+        status("f-status", tr("Нет файлов для правки. Добавьте их параметром -edit при запуске WebDed."), true);
         $("f-save").disabled = $("f-reload").disabled = true;
         return;
       }
@@ -288,32 +291,32 @@
       $("f-text").value = j.text;
       fileMtime = j.mtime;
       fileDirty = false;
-      status("f-status", "Открыт " + j.path + ". Ctrl+S — сохранить.");
+      status("f-status", tr("Открыт {0}. Ctrl+S — сохранить.", j.path));
     }).catch(function (e) { status("f-status", e.message, true); });
   }
 
   function saveFile() {
-    var msg = "Сохранить " + $("f-list").selectedOptions[0].textContent + "?";
-    if (canRestart) msg += "\nПосле сохранения GoldED+ будет перезапущен.";
+    var msg = tr("Сохранить {0}?", $("f-list").selectedOptions[0].textContent);
+    if (canRestart) msg += tr("\nПосле сохранения GoldED+ будет перезапущен.");
     if (!confirm(msg)) return;
     api("PUT", "/api/file?i=" + $("f-list").value, { text: $("f-text").value, mtime: fileMtime })
       .then(function (j) {
         fileMtime = j.mtime;
         fileDirty = false;
-        var t = "Сохранено. Резервная копия: " + j.backup;
+        var t = tr("Сохранено. Резервная копия: {0}", j.backup);
         if (j.afterSave) t += "\n" + j.afterSave;
-        if (j.afterSaveError) t += "\nКоманда после сохранения завершилась с ошибкой: " + j.afterSaveError;
+        if (j.afterSaveError) t += tr("\nКоманда после сохранения завершилась с ошибкой: {0}", j.afterSaveError);
         status("f-status", t, !!j.afterSaveError);
       })
       .catch(function (e) { status("f-status", e.message, true); });
   }
 
   $("f-list").addEventListener("change", function () {
-    if (fileDirty && !confirm("Изменения не сохранены. Открыть другой файл?")) return;
+    if (fileDirty && !confirm(tr("Изменения не сохранены. Открыть другой файл?"))) return;
     loadFile();
   });
   $("f-reload").addEventListener("click", function () {
-    if (fileDirty && !confirm("Отбросить несохранённые изменения?")) return;
+    if (fileDirty && !confirm(tr("Отбросить несохранённые изменения?"))) return;
     loadFile();
   });
   $("f-save").addEventListener("click", saveFile);
@@ -331,9 +334,9 @@
   // Пароль
   $("p-save").addEventListener("click", function () {
     var cur = $("p-cur").value, n1 = $("p-new").value, n2 = $("p-new2").value;
-    if (n1.length < 8) return status("p-status", "Новый пароль должен быть не короче 8 символов.", true);
-    if (n1 !== n2) return status("p-status", "Новые пароли не совпадают.", true);
-    status("p-status", "Проверка…");
+    if (n1.length < 8) return status("p-status", tr("Новый пароль должен быть не короче 8 символов."), true);
+    if (n1 !== n2) return status("p-status", tr("Новые пароли не совпадают."), true);
+    status("p-status", tr("Проверка…"));
     api("POST", "/api/password", { current: cur, new: n1 }).then(function (j) {
       $("p-cur").value = $("p-new").value = $("p-new2").value = "";
       status("p-status", j.ok);

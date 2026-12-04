@@ -51,7 +51,7 @@ html, body {
   margin-left: 4px;
   cursor: pointer;
 }
-#bar button:hover { background: #00aaaa; color: #fff; }
+#bar button:hover { background: #aaaaaa; color: #000; }
 #bar { opacity: 0.35; }
 
 /* Панель настроек в стиле окон GoldED+ */
@@ -104,12 +104,12 @@ html, body {
   outline: none;
 }
 #settings button { background: #aaaaaa; color: #000; padding: 0 8px; cursor: pointer; }
-#settings button:hover, #settings button:focus { background: #00aaaa; color: #fff; }
+#settings button:hover, #settings button:focus { background: #aaaaaa; color: #000; }
 #settings input[type=number], #settings input[type=password], #settings select {
   background: #222222; color: #fff; padding: 2px 6px;
 }
-#settings input:focus, #settings select:focus { background: #00aaaa; color: #000; }
-#settings input[type=checkbox] { accent-color: #00aaaa; }
+#settings input:focus, #settings select:focus { background: #000; color: #fff; box-shadow: inset 0 0 0 1px #aaaaaa; }
+#settings input[type=checkbox] { accent-color: #aaaaaa; }
 #settings textarea {
   background: #111111;
   color: #aaaaaa;

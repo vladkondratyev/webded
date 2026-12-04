@@ -7,7 +7,9 @@ WebDed+ — веб-редактор почты Fidonet, который выгл�
 - **Общие базы с GoldED+ и HPT.** WebDed+ работает с теми же файлами `.jhr/.jdt/.jdx/.jlr`, блокирует их так же (`fcntl` на первый байт `.jhr`) и ведёт общий lastread: прочитанное в браузере считается прочитанным и в консольном GoldED+.
 - **Настройки берутся из конфигов узла:** список областей — из fidoconfig (Husky), имя, адрес, Origin и шаблон письма — из `golded.cfg` и `golded.tpl`.
 - **Письма совместимы с HPT:** `MSGID`, `REPLY`, `CHRS`, `TZUTC`, теарлайн и Origin; эхопочта отмечается в `echotosslog`, и `hpt scan` её экспортирует. Проверено на настоящем HPT 1.9.
-- Вход по паролю, HTTPS, установка как приложения (PWA).
+- Интерфейс на русском и английском: переключатель RU/EN на странице входа, пункт в меню `F12` и в настройках консоли; выбор запоминается в браузере.
+- Чёрный экран в цветах текстового режима GoldED+, без синего фона.
+- Вход по паролю, HTTPS (самоподписанный сертификат или Let's Encrypt, в том числе на IP; новый сертификат подхватывается без перезапуска), установка как приложения (PWA).
 
 > WebDed+ — независимый проект, он не связан с авторами GoldED+ и не содержит их кода. Названия программ принадлежат их владельцам.
 
@@ -78,6 +80,7 @@ API (только после входа; изменяющие запросы —
 |---|---|
 | `web/mail.js`, `mail.css`, `index.html` | экран-сетка символов в 16 цветах VGA, экраны «области», «чтение», «список», «редактор», всплывающие окна, клавиши GoldED+ |
 | `web/login.*`, `logo.js` | страница входа с логотипом |
+| `web/i18n.js` | переводы интерфейса (русский, английский) и переключение языка |
 | `web/console.html`, `app.js` | запасной режим: терминал xterm.js с настоящим GoldED+ |
 | `web/fonts/` | шрифт [Terminus](https://terminus-font.sourceforge.net/) с кириллицей и псевдографикой |
 
@@ -132,7 +135,13 @@ journalctl -u webded -f
 - **Windows:** `certutil -addstore -user Root webded.pem`;
 - **Linux (Chrome):** Настройки → Безопасность → Управление сертификатами → Центры сертификации → Импорт.
 
-С доменным именем можно положить сертификат Let's Encrypt как `cert.pem` и `key.pem` в `/var/lib/webded`.
+Можно использовать сертификат Let's Encrypt, в том числе на IP-адрес (certbot 5.4+, профиль `shortlived`, срок около 6 дней). Пусть deploy-hook certbot копирует `fullchain.pem` и `privkey.pem` в `/var/lib/webded/cert.pem` и `key.pem` (владелец — пользователь службы). WebDed+ раз в 30 секунд проверяет файлы и подхватывает новый сертификат без перезапуска:
+
+```sh
+certbot certonly --webroot -w /var/www/letsencrypt --preferred-profile shortlived \
+  --ip-address 192.0.2.10 --cert-name webded-ip \
+  --deploy-hook 'install -o ftn -m 644 $RENEWED_LINEAGE/fullchain.pem /var/lib/webded/cert.pem; install -o ftn -m 600 $RENEWED_LINEAGE/privkey.pem /var/lib/webded/key.pem'
+```
 
 ## Параметры
 

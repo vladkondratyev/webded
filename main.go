@@ -118,7 +118,7 @@ func newHandler(auth *auth, api *api, mail *mail, command string) http.Handler {
 	mux.HandleFunc("POST /login", auth.handleLogin)
 	mux.HandleFunc("POST /logout", auth.handleLogout)
 	// Без входа доступны только файлы, нужные странице входа и установке PWA.
-	for _, p := range []string{"/fonts/", "/manifest.webmanifest", "/icon.svg", "/sw.js", "/login.css", "/login.js", "/logo.js"} {
+	for _, p := range []string{"/fonts/", "/manifest.webmanifest", "/icon.svg", "/sw.js", "/login.css", "/login.js", "/logo.js", "/i18n.js"} {
 		mux.Handle("GET "+p, files)
 	}
 	mux.Handle("GET /", auth.require(files))

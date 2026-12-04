@@ -60,6 +60,12 @@
           <option value="bar">Черта</option>
         </select>
       </label>
+      <label>Язык
+        <select id="s-lang">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+      </label>
       <label class="chk"><input id="s-blink" type="checkbox"> мигающий курсор</label>
       <label class="chk"><input id="s-meta" type="checkbox"> Option на Mac работает как Alt</label>
       <p class="note">Эти настройки хранятся в этом браузере.</p>
@@ -90,6 +96,7 @@
 <form id="logout" method="post" action="/logout" hidden></form>
 <script src="/vendor/xterm.js"></script>
 <script src="/vendor/addon-fit.js"></script>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

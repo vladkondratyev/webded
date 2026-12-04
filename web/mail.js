@@ -4,6 +4,7 @@
 // который читает и пишет базы JAM.
 (function () {
   "use strict";
+  var tr = window.WebDedI18n.tr;
 
   // ── API ──────────────────────────────────────────────────────────
   function api(method, path, body) {
@@ -13,9 +14,9 @@
       opt.body = JSON.stringify(body);
     }
     return fetch(path, opt).then(function (r) {
-      if (r.status === 401) { location.href = "/login"; throw new Error("нужно войти заново"); }
+      if (r.status === 401) { location.href = "/login"; throw new Error(tr("нужно войти заново")); }
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.error || ("ошибка " + r.status));
+        if (!r.ok) throw new Error(j.error ? tr(j.error) : tr("ошибка {0}", r.status));
         return j;
       });
     });
@@ -33,11 +34,12 @@
 
   // Цвета в духе стандартной схемы GoldED+.
   var T = {
-    text: C(7), bright: C(15), dim: C(8), title: C(14), frame: C(9),
-    bar: C(15, 1), sel: C(15, 1), label: C(3), value: C(15), addr: C(7), date: C(7),
+    // Чёрная тема: без синего и бирюзового фона; курсор — светло-серая полоса.
+    text: C(7), bright: C(15), dim: C(8), title: C(14), frame: C(7),
+    bar: C(15, 0), sel: C(0, 7), label: C(3), value: C(15), addr: C(7), date: C(7),
     attr: C(14), quote1: C(14), quote2: C(11), kludge: C(8), tear: C(11), origin: C(15),
-    personal: C(10), popup: C(15, 1), popupFrame: C(15, 1), popupSel: C(0, 3), popupDim: C(7, 1),
-    unread: C(15), mark: C(15), err: C(15, 4), help: C(7, 1)
+    personal: C(10), popup: C(15, 0), popupFrame: C(15, 0), popupSel: C(0, 7), popupDim: C(7, 0),
+    unread: C(15), mark: C(15), err: C(12, 0), help: C(7, 0)
   };
 
   function measure() {
@@ -151,7 +153,7 @@
     flash.t = setTimeout(function () { st.flash = ""; draw(); }, 4000);
   }
 
-  function fail(e) { flash("Ошибка: " + e.message); }
+  function fail(e) { flash(tr("Ошибка: {0}", e.message)); }
 
   // ── Даты ─────────────────────────────────────────────────────────
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -215,14 +217,14 @@
       put(xEcho, y, pad(a.tag, wEcho), cls);
     }
     var a2 = st.areas[st.areaSel];
-    statusBar(a2 ? a2.tag + ": " + a2.count + " msgs, " + a2.unread + " unread" + (a2.error ? " — " + a2.error : "") : "нет областей");
+    statusBar(a2 ? a2.tag + ": " + a2.count + " msgs, " + a2.unread + " unread" + (a2.error ? " — " + tr(a2.error) : "") : tr("нет областей"));
   }
 
   function openArea(i, opts) {
     var a = st.areas[i];
     if (!a) return;
     st.areaSel = i;
-    flash("Открываю " + a.tag + "…");
+    flash(tr("Открываю {0}…", a.tag));
     return api("GET", "/api/mail/list?area=" + q(a.tag)).then(function (r) {
       st.area = a;
       st.msgs = r.msgs;
@@ -382,7 +384,7 @@
     var h = st.msgs[st.cur];
     drawHeader(st.msg ? st.msg.head : h);
     if (!st.msgs.length) {
-      put(2, bodyTop() + 1, "В области нет сообщений. Ins — написать новое, Esc — к списку областей.", T.text);
+      put(2, bodyTop() + 1, tr("В области нет сообщений. Ins — написать новое, Esc — к списку областей."), T.text);
       statusBar(st.area.tag + ": 0 msgs");
       return;
     }
@@ -411,7 +413,7 @@
     clear();
     var a = st.area;
     fill(0, 0, S.cols, 1, " ", T.bar);
-    put(1, 0, a.tag + " — список сообщений", T.bar);
+    put(1, 0, tr("{0} — список сообщений", a.tag), T.bar);
     var top = 1, h = S.rows - 2;
     box(0, top, S.cols, h, T.frame);
     var wNum = 6, wDate = 9, wName = Math.floor((S.cols - 2 - wNum - wDate - 6) / 4);
@@ -435,7 +437,7 @@
       put(xSubj, y, pad(m.subj, wSubj), cls);
       put(xDate, y, shortDate(m.date), cls);
     }
-    statusBar("Enter — читать, Esc — назад");
+    statusBar(tr("Enter — читать, Esc — назад"));
   }
 
   // ── Редактор ────────────────────────────────────────────────────
@@ -459,7 +461,7 @@
     var orig = st.msgs[st.cur];
     var req = { area: target.tag, mode: mode };
     if (mode !== "new") {
-      if (!orig) return flash("Нет письма для ответа");
+      if (!orig) return flash(tr("Нет письма для ответа"));
       req.origArea = st.area.tag;
       req.origNum = orig.num;
     }
@@ -525,7 +527,7 @@
     edSubj.hidden = false;
     place(edBody, 0, bodyTop(), S.cols, bodyH());
     edBody.hidden = false;
-    var hint = "Ctrl+Z/F2 — сохранить · Esc — меню" + (net ? " · F10 — нодлист · Alt+P/C/K/H/D — атрибуты" : "");
+    var hint = tr("Ctrl+Z/F2 — сохранить · Esc — меню") + (net ? tr(" · F10 — нодлист · Alt+P/C/K/H/D — атрибуты") : "");
     statusBar((a.tag) + " · " + hint);
     if (st.modal) {
       // Под всплывающим окном поля ввода прячем, а их текст рисуем в сетке.
@@ -566,11 +568,11 @@
       body: edBody.value, replyMsgID: c.replyMsgID || "", origArea: c.origArea || "", origNum: c.origNum || 0,
       attrs: ed.attrs
     };
-    if (!req.to) { edTo.focus(); return flash("Укажите получателя"); }
-    if (ed.area.type === "net" && !req.toAddr) { edAddr.focus(); return flash("Укажите адрес получателя (F10 — поиск в нодлисте)"); }
+    if (!req.to) { edTo.focus(); return flash(tr("Укажите получателя")); }
+    if (ed.area.type === "net" && !req.toAddr) { edAddr.focus(); return flash(tr("Укажите адрес получателя (F10 — поиск в нодлисте)")); }
     api("POST", "/api/mail/save", req).then(function (r) {
       closeEditor();
-      flash("Письмо #" + r.num + " сохранено в " + ed.area.tag + (ed.area.type !== "local" ? ". Alt+Y — отправить" : ""));
+      flash(tr("Письмо #{0} сохранено в {1}", r.num, ed.area.tag) + (ed.area.type !== "local" ? tr(". Alt+Y — отправить") : ""));
       loadAreas(st.area ? st.area.tag : null);
       if (st.area && st.area.tag === ed.area.tag) {
         // Перечитать список, остаться на текущем письме.
@@ -593,20 +595,20 @@
   }
 
   function editorMenu() {
-    menu("Письмо", [
-      ["Сохранить", saveMsg],
-      ["Выбросить", function () { confirmBox("Выбросить письмо?", closeEditor, null, true); }],
-      ["Продолжить", function () { edBody.focus(); }]
+    menu(tr("Письмо"), [
+      [tr("Сохранить"), saveMsg],
+      [tr("Выбросить"), function () { confirmBox(tr("Выбросить письмо?"), closeEditor, null, true); }],
+      [tr("Продолжить"), function () { edBody.focus(); }]
     ]);
   }
 
   // Поиск в нодлисте (F10).
   function lookup() {
     var qstr = (document.activeElement === edAddr ? edAddr.value : edTo.value).trim();
-    if (!qstr) return flash("Введите имя или адрес для поиска");
+    if (!qstr) return flash(tr("Введите имя или адрес для поиска"));
     api("GET", "/api/mail/nodelist?q=" + q(qstr)).then(function (res) {
-      if (!res.length) return flash("В нодлисте не найдено: " + qstr);
-      menu("Нодлист: " + qstr, res.map(function (n) {
+      if (!res.length) return flash(tr("В нодлисте не найдено: {0}", qstr));
+      menu(tr("Нодлист: {0}", qstr), res.map(function (n) {
         return [pad(n.addr, 16) + " " + pad(n.sysop, 24) + " " + pad(n.system, 22) + " " + n.location, function () {
           edTo.value = n.sysop;
           edAddr.value = n.addr;
@@ -674,7 +676,7 @@
       fill(x2, y2, w2, 5, " ", T.popup);
       box(x2, y2, w2, 5, T.popupFrame, true);
       put(x2 + 3, y2 + 1, txt, T.popup);
-      var yes = " Да ", no = " Нет ", bx = x2 + Math.floor((w2 - 12) / 2);
+      var yes = tr(" Да "), no = tr(" Нет "), bx = x2 + Math.floor((w2 - 12) / 2);
       put(bx, y2 + 3, yes, m.sel === 0 ? T.popupSel : T.popupDim);
       put(bx + 6, y2 + 3, no, m.sel === 1 ? T.popupSel : T.popupDim);
     } else if (m.kind === "text") {
@@ -689,7 +691,7 @@
         if (l === undefined) break;
         put(x3 + 2, y3 + 1 + j, l, T.help, w3 - 4);
       }
-      put(x3 + w3 - 22, y3 + h3 - 1, " Esc — закрыть ", T.popupFrame);
+      put(x3 + w3 - 22, y3 + h3 - 1, tr(" Esc — закрыть "), T.popupFrame);
     } else if (m.kind === "prompt") {
       var w4 = Math.min(S.cols - 4, 50), x4 = Math.floor((S.cols - w4) / 2), y4 = Math.floor(S.rows / 2) - 2;
       fill(x4, y4, w4, 4, " ", T.popup);
@@ -739,7 +741,7 @@
   function bind(map, keys, fn) { keys.split(" ").forEach(function (k) { map[k] = fn; }); }
 
   var AREA = {}, READ = {}, LIST = {}, GLOBAL = {};
-  bind(GLOBAL, "@X @F4 @F10", function () { confirmBox("Выйти из WebDed+?", function () { document.getElementById("logout").submit(); }); });
+  bind(GLOBAL, "@X @F4 @F10", function () { confirmBox(tr("Выйти из WebDed+?"), function () { document.getElementById("logout").submit(); }); });
   bind(GLOBAL, "@Y", sendMail);
   bind(GLOBAL, "F1", help);
   bind(GLOBAL, "F12", webdedMenu);
@@ -756,13 +758,13 @@
       var k = (st.areaSel + i) % st.areas.length;
       if (st.areas[k].unread > 0) { st.areaSel = k; return; }
     }
-    flash("Нет областей с новыми письмами");
+    flash(tr("Нет областей с новыми письмами"));
   });
   bind(AREA, "Esc", GLOBAL["@X"]);
-  bind(AREA, "@S @P", function () { loadAreas(); flash("Области пересканированы"); });
+  bind(AREA, "@S @P", function () { loadAreas(); flash(tr("Области пересканированы")); });
   bind(AREA, "@C", function () {
     var a = st.areas[st.areaSel];
-    confirmBox("Отметить все письма в " + a.tag + " прочитанными?", function () {
+    confirmBox(tr("Отметить все письма в {0} прочитанными?", a.tag), function () {
       api("POST", "/api/mail/lastread", { area: a.tag, num: a.last }).then(function () { loadAreas(a.tag); }).catch(fail);
     });
   });
@@ -775,17 +777,17 @@
 
   edBody.addEventListener("input", function () { if (st.editor) st.editor.dirty = true; });
 
-  bind(READ, "Left", function () { if (st.cur > 0) showMsg(st.cur - 1); else flash("Это первое письмо"); });
-  bind(READ, "Right", function () { if (st.cur < st.msgs.length - 1) showMsg(st.cur + 1); else flash("Это последнее письмо"); });
+  bind(READ, "Left", function () { if (st.cur > 0) showMsg(st.cur - 1); else flash(tr("Это первое письмо")); });
+  bind(READ, "Right", function () { if (st.cur < st.msgs.length - 1) showMsg(st.cur + 1); else flash(tr("Это последнее письмо")); });
   bind(READ, "@Right @U @Down", function () { // следующее непрочитанное (после lastread)
     var lr = st.area.lastread || 0;
     for (var i = st.cur + 1; i < st.msgs.length; i++) if (st.msgs[i].num > lr) return showMsg(i);
-    flash("Непрочитанных писем больше нет");
+    flash(tr("Непрочитанных писем больше нет"));
   });
   bind(READ, "@Left", function () {
     var lr = st.area.lastread || 0;
     for (var i = st.cur - 1; i >= 0; i--) if (st.msgs[i].num > lr) return showMsg(i);
-    flash("Непрочитанных писем раньше нет");
+    flash(tr("Непрочитанных писем раньше нет"));
   });
   bind(READ, "< ^Home", function () { showMsg(0); });
   bind(READ, "> ^End", function () { showMsg(st.msgs.length - 1); });
@@ -806,16 +808,16 @@
   bind(READ, "Q @Q F4", function () { compose("quoted"); });
   bind(READ, "G @G", function () { compose("comment"); });
   bind(READ, "N @N F5 B @B", function () { // ответ в другой области
-    menu("Ответить в область", st.areas.filter(function (a) { return a.type === "net" || a.type === "echo" || a.type === "local"; })
+    menu(tr("Ответить в область"), st.areas.filter(function (a) { return a.type === "net" || a.type === "echo" || a.type === "local"; })
       .map(function (a) { return [pad(a.tag, 24) + " " + (a.desc || ""), function () { compose("quoted", a); }]; }));
   });
   bind(READ, "D @D Del", function () {
     var h = st.msgs[st.cur];
     if (!h) return;
-    confirmBox("Удалить письмо " + msgLabel(h.num) + "?", function () {
+    confirmBox(tr("Удалить письмо {0}?", msgLabel(h.num)), function () {
       api("POST", "/api/mail/delete", { area: st.area.tag, num: h.num }).then(function () {
         st.msgs.splice(st.cur, 1);
-        flash("Письмо удалено");
+        flash(tr("Письмо удалено"));
         if (!st.msgs.length) { st.msg = null; draw(); return; }
         showMsg(Math.min(st.cur, st.msgs.length - 1));
       }).catch(fail);
@@ -824,15 +826,15 @@
   bind(READ, "K @K ^F6 V @V ^F5", function () { st.kludges = !st.kludges; buildLines(); });
   // Alt+Y занят отправкой почты (как в консольной настройке узла).
   bind(READ, "Y ^F4", function () { st.realNum = !st.realNum; });
-  bind(READ, "+ ^Right", function () { var h = st.msgs[st.cur]; goNum(h && h.reply1st, "Ответов нет"); });
-  bind(READ, "- ^Left", function () { var h = st.msgs[st.cur]; goNum(h && h.replyTo, "Это не ответ"); });
-  bind(READ, "*", function () { var h = st.msgs[st.cur]; goNum(h && h.replyNext, "Следующего ответа нет"); });
+  bind(READ, "+ ^Right", function () { var h = st.msgs[st.cur]; goNum(h && h.reply1st, tr("Ответов нет")); });
+  bind(READ, "- ^Left", function () { var h = st.msgs[st.cur]; goNum(h && h.replyTo, tr("Это не ответ")); });
+  bind(READ, "*", function () { var h = st.msgs[st.cur]; goNum(h && h.replyNext, tr("Следующего ответа нет")); });
   bind(READ, "^G", function () {
-    prompt("Перейти к письму номер:", function (v) {
+    prompt(tr("Перейти к письму номер:"), function (v) {
       var n = parseInt(v, 10);
       if (!n) return;
       var i = st.realNum ? indexOfNum(n) : n - 1;
-      if (i < 0 || i >= st.msgs.length) return flash("Нет письма " + v);
+      if (i < 0 || i >= st.msgs.length) return flash(tr("Нет письма {0}", v));
       showMsg(i);
     });
   });
@@ -842,12 +844,12 @@
   function goNum(n, msg) {
     if (!n) return flash(msg);
     var i = indexOfNum(n);
-    if (i < 0) return flash("Письмо " + n + " не найдено");
+    if (i < 0) return flash(tr("Письмо {0} не найдено", n));
     showMsg(i);
   }
   function nextArea(dir) {
     var i = st.areaSel + dir;
-    if (i < 0 || i >= st.areas.length) return flash("Областей больше нет");
+    if (i < 0 || i >= st.areas.length) return flash(tr("Областей больше нет"));
     openArea(i);
   }
 
@@ -976,29 +978,29 @@
         break;
       }
     }
-    st.flash = "Поиск: " + st.search;
+    st.flash = tr("Поиск: {0}", st.search);
     draw();
   }
 
   // ── Отправка, помощь, меню ──────────────────────────────────────
   function sendMail() {
-    if (!st.info.canSend) return flash("Отправка не настроена (параметр -send-cmd)");
-    textWindow("Отправка почты", ["Экспорт, упаковка и сеанс с аплинком…"]);
+    if (!st.info.canSend) return flash(tr("Отправка не настроена (параметр -send-cmd)"));
+    textWindow(tr("Отправка почты"), [tr("Экспорт, упаковка и сеанс с аплинком…")]);
     api("POST", "/api/mail/send").then(function (r) {
       var lines = (r.output || "").replace(/\r/g, "").split("\n");
-      if (r.error) lines.push("", "Ошибка: " + r.error);
+      if (r.error) lines.push("", tr("Ошибка: {0}", tr(r.error)));
       if (st.modal && st.modal.kind === "text") { st.modal.lines = lines; st.modal.top = Math.max(0, lines.length - (S.rows - 6)); }
       draw();
       loadAreas(st.area ? st.area.tag : null);
     }).catch(function (e) {
-      if (st.modal) st.modal.lines = ["Ошибка: " + e.message];
+      if (st.modal) st.modal.lines = [tr("Ошибка: {0}", e.message)];
       draw();
     });
   }
 
   function help() {
     var common = ["Alt+Y      отправить почту (экспорт, упаковка, сеанс с аплинком)",
-      "Alt+X      выход", "F12        меню WebDed+ (шрифт, консоль, выход)", ""];
+      "Alt+X      выход", "F12        меню WebDed+ (шрифт, язык, консоль, выход)", ""];
     var byView = {
       areas: ["СПИСОК ОБЛАСТЕЙ", "Enter, →   открыть область", "Tab        следующая область с новыми",
         "Ins        новое письмо в область", "Alt+C      отметить всё прочитанным", "Alt+S      пересканировать",
@@ -1014,15 +1016,16 @@
         "F10        поиск в нодлисте", "Enter, Tab следующее поле", "Alt+H      к заголовку",
         "Alt+P/C/K/H/D/I  атрибуты нетмейла: Pvt/Crash/Kill/Hold/Direct/Imm", "Ctrl+Y     удалить строку"]
     };
-    textWindow("Помощь — WebDed+", (byView[st.view] || []).concat([""]).concat(common));
+    textWindow(tr("Помощь — WebDed+"), (byView[st.view] || []).concat([""]).concat(common).map(function (l) { return tr(l); }));
   }
 
   function webdedMenu() {
     menu("WebDed+", [
-      ["Шрифт крупнее", function () { setFont(settings.fontSize + 1); }],
-      ["Шрифт мельче", function () { setFont(settings.fontSize - 1); }],
-      ["Консоль (настоящий GoldED+ в терминале)", function () { location.href = "/console"; }],
-      ["Выход", function () { document.getElementById("logout").submit(); }]
+      [tr("Шрифт крупнее"), function () { setFont(settings.fontSize + 1); }],
+      [tr("Шрифт мельче"), function () { setFont(settings.fontSize - 1); }],
+      [tr("Язык: English"), function () { window.WebDedI18n.setLang(window.WebDedI18n.lang === "en" ? "ru" : "en"); }],
+      [tr("Консоль (настоящий GoldED+ в терминале)"), function () { location.href = "/console"; }],
+      [tr("Выход"), function () { document.getElementById("logout").submit(); }]
     ]);
   }
   function setFont(n) {
