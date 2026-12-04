@@ -101,11 +101,11 @@ func main() {
 		log.Printf("WebDed слушает %s (HTTP, без шифрования!)", cfg.listen)
 		log.Fatal(srv.ListenAndServe())
 	}
-	cert, err := loadOrCreateCert(cfg.stateDir, cfg.hosts)
+	certs, err := newCertStore(cfg.stateDir, cfg.hosts)
 	if err != nil {
 		log.Fatalf("сертификат: %v", err)
 	}
-	srv.TLSConfig = &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}
+	srv.TLSConfig = &tls.Config{GetCertificate: certs.GetCertificate, MinVersion: tls.VersionTLS12}
 	log.Printf("WebDed %s слушает %s (HTTPS)", version, cfg.listen)
 	log.Fatal(srv.ListenAndServeTLS("", ""))
 }
