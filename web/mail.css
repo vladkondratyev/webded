@@ -20,7 +20,7 @@ html, body {
 
 /* Цвета: f0–f15 — текст, b0–b15 — фон. */
 .f0{color:#000000}.f1{color:#0000aa}.f2{color:#00aa00}.f3{color:#00aaaa}
-.f4{color:#aa0000}.f5{color:#aa00aa}.f6{color:#aa5500}.f7{color:#aaaaaa}
+.f4{color:#aa0000}.f5{color:#aa00aa}.f6{color:#aaaa00}.f7{color:#aaaaaa}
 .f8{color:#555555}.f9{color:#5555ff}.f10{color:#55ff55}.f11{color:#55ffff}
 .f12{color:#ff5555}.f13{color:#ff55ff}.f14{color:#ffff55}.f15{color:#ffffff}
 .b0{background:#000000}.b1{background:#0000aa}.b2{background:#00aa00}.b3{background:#00aaaa}
@@ -50,5 +50,5 @@ html, body {
   tab-size: 8;
 }
 #ed-body::-webkit-scrollbar { display: none; }
-#prompt-input { background: #aaaaaa; color: #000; }
+#prompt-input { background: #0000aa; color: #fff; }
 [hidden] { display: none !important; }

@@ -34,12 +34,14 @@
 
   // Цвета в духе стандартной схемы GoldED+.
   var T = {
-    // Чёрная тема: без синего и бирюзового фона; курсор — светло-серая полоса.
-    text: C(7), bright: C(15), dim: C(8), title: C(14), frame: C(7),
-    bar: C(15, 0), sel: C(0, 7), label: C(3), value: C(15), addr: C(7), date: C(7),
-    attr: C(14), quote1: C(14), quote2: C(11), kludge: C(8), tear: C(11), origin: C(15),
-    personal: C(10), popup: C(15, 0), popupFrame: C(15, 0), popupSel: C(0, 7), popupDim: C(7, 0),
-    unread: C(15), mark: C(15), err: C(12, 0), help: C(7, 0)
+    // Цвета GoldED+ на чёрном фоне (как в терминале узла): синие рамки и
+    // линии, тёмно-жёлтые заголовки, курсор и строка состояния — белым по
+    // синему, окна — в красной рамке.
+    text: C(7), bright: C(15), dim: C(8), title: C(6), frame: C(1),
+    bar: C(15, 1), sel: C(15, 1), label: C(7), value: C(7), addr: C(7), date: C(7),
+    attr: C(7), quote1: C(14), quote2: C(11), kludge: C(8), tear: C(11), origin: C(15),
+    personal: C(10), popup: C(7, 0), popupFrame: C(4, 0), popupTitle: C(6, 0), popupSel: C(15, 1), popupDim: C(7, 0),
+    unread: C(15), mark: C(15), err: C(12, 0), help: C(7, 0), scroll: C(1), scrollArrow: C(9, 1)
   };
 
   function measure() {
@@ -178,13 +180,31 @@
 
   // ── Список областей ──────────────────────────────────────────────
   function loadAreas(keepTag) {
+    var cur = st.areas && st.areas[st.areaSel];
+    if (!keepTag && cur) keepTag = cur.tag;
     return api("GET", "/api/mail/areas").then(function (a) {
-      st.areas = a;
+      st.areas = sortAreas(a);
       if (keepTag) {
         for (var i = 0; i < a.length; i++) if (a[i].tag === keepTag) st.areaSel = i;
       }
       st.areaSel = Math.min(st.areaSel, Math.max(0, a.length - 1));
       draw();
+    });
+  }
+
+  // Порядок списка областей как у GoldED+ по умолчанию: нетмейл, эхи,
+  // локальные; внутри группы сначала области с новыми письмами (по числу
+  // новых), затем остальные по алфавиту.
+  function sortAreas(list) {
+    var grp = function (a) { return a.type === "net" ? 0 : a.type === "echo" ? 1 : 2; };
+    return list.slice().sort(function (a, b) {
+      var d = grp(a) - grp(b);
+      if (d) return d;
+      var ua = a.unread > 0, ub = b.unread > 0;
+      if (ua !== ub) return ua ? -1 : 1;
+      if (ua && a.unread !== b.unread) return a.unread - b.unread;
+      var ta = a.tag.toLowerCase(), tb = b.tag.toLowerCase();
+      return ta < tb ? -1 : ta > tb ? 1 : 0;
     });
   }
 
@@ -216,6 +236,11 @@
       put(xNew, y, padl(a.unread, wNew), cls);
       put(xEcho, y, pad(a.tag, wEcho), cls);
     }
+    // Полоса прокрутки в правой рамке, как в GoldED+.
+    var xs = S.cols - 1;
+    put(xs, top + 1, "▲", T.scrollArrow);
+    for (var r = top + 2; r < top + h - 2; r++) put(xs, r, "█", T.scroll);
+    put(xs, top + h - 2, "▼", T.scrollArrow);
     var a2 = st.areas[st.areaSel];
     statusBar(a2 ? a2.tag + ": " + a2.count + " msgs, " + a2.unread + " unread" + (a2.error ? " — " + tr(a2.error) : "") : tr("нет областей"));
   }
@@ -345,9 +370,13 @@
   function drawHeader(h, opts) {
     opts = opts || {};
     var a = st.area;
-    fill(0, 0, S.cols, 1, " ", T.bar);
-    put(1, 0, a.tag + (a.desc ? "  " + a.desc : ""), T.bar, S.cols - 2);
-    var xName = 8, xAddr = 44, xDate = S.cols - 24;
+    // «─ описание (адрес) ──────── EchoID ─», как в GoldED+.
+    put(0, 0, repeat("─", S.cols), T.frame);
+    var left = " " + (a.desc || a.tag) + (st.info.address ? " (" + st.info.address + ")" : "") + " ";
+    var right = " " + a.tag + " ";
+    put(1, 0, left, T.title, S.cols - 2);
+    if (left.length + right.length + 4 < S.cols) put(S.cols - 1 - right.length, 0, right, T.title);
+    var xName = 8, xAddr = 44;
     put(1, 1, "Msg  :", T.label);
     if (opts.edit) {
       put(xName, 1, "New message", T.value);
@@ -359,24 +388,27 @@
       put(xName, 1, s, T.value);
     }
     var attrs = (h && h.attrs ? h.attrs : []).join(" ");
-    put(S.cols - 1 - attrs.length, 1, attrs, T.attr);
+    put(xAddr, 1, attrs, T.attr);
     put(1, 2, "From :", T.label);
     put(1, 3, "To   :", T.label);
     put(1, 4, "Subj :", T.label);
     if (h) {
       put(xName, 2, pad(h.from, 35), T.value);
       put(xAddr, 2, h.fromAddr || "", T.addr);
-      put(xDate, 2, fmtDate(h.date, true), T.date);
+      var dt = fmtDate(h.date).replace("  ", " ");
+      put(S.cols - 1 - dt.length, 2, dt, T.date);
       if (!opts.edit) {
         put(xName, 3, pad(h.to, 35), h.personal ? T.personal : T.value);
         put(xAddr, 3, h.toAddr || "", T.addr);
         if (st.msg && st.msg.received && st.msg.received !== h.date && st.msg.received.slice(0, 4) !== "1970") {
-          put(xDate, 3, fmtDate(st.msg.received, true), T.dim);
+          var rd = fmtDate(st.msg.received).replace("  ", " ");
+          put(S.cols - 1 - rd.length, 3, rd, T.dim);
         }
         put(xName, 4, h.subj, T.value, S.cols - xName - 1);
       }
     }
     put(0, 5, repeat("─", S.cols), T.frame);
+    if (opts.edit && a.type === "net") put(S.cols - 17, 5, " F10: Nodelist ", T.title);
   }
 
   function drawReader() {
@@ -400,7 +432,7 @@
       // Полоса прокрутки справа, как в GoldED+.
       var bar = Math.max(1, Math.floor(hgt * hgt / st.lines.length));
       var pos = Math.round((hgt - bar) * st.scroll / max);
-      for (var j = 0; j < hgt; j++) put(S.cols - 1, top + j, j >= pos && j < pos + bar ? "█" : "░", T.frame);
+      for (var j = 0; j < hgt; j++) put(S.cols - 1, top + j, j >= pos && j < pos + bar ? "█" : "░", T.scroll);
     }
     var unread = 0;
     st.msgs.forEach(function (m) { if (m.num > (st.msgs[st.cur] || {}).num) unread++; });
@@ -412,8 +444,8 @@
   function drawList() {
     clear();
     var a = st.area;
-    fill(0, 0, S.cols, 1, " ", T.bar);
-    put(1, 0, tr("{0} — список сообщений", a.tag), T.bar);
+    put(0, 0, repeat("─", S.cols), T.frame);
+    put(1, 0, " " + tr("{0} — список сообщений", a.tag) + " ", T.title, S.cols - 2);
     var top = 1, h = S.rows - 2;
     box(0, top, S.cols, h, T.frame);
     var wNum = 6, wDate = 9, wName = Math.floor((S.cols - 2 - wNum - wDate - 6) / 4);
@@ -662,8 +694,8 @@
       var vis = Math.min(m.items.length, S.rows - 6);
       var h = vis + 2, x = Math.floor((S.cols - w) / 2), y = Math.floor((S.rows - h) / 2);
       fill(x, y, w, h, " ", T.popup);
-      box(x, y, w, h, T.popupFrame, true);
-      put(x + Math.floor((w - Array.from(m.title).length - 2) / 2), y, " " + m.title + " ", T.popupFrame);
+      box(x, y, w, h, T.popupFrame);
+      put(x + Math.floor((w - Array.from(m.title).length - 2) / 2), y, " " + m.title + " ", T.popupTitle);
       if (m.sel < m.top) m.top = m.sel;
       if (m.sel >= m.top + vis) m.top = m.sel - vis + 1;
       for (var i = 0; i < vis; i++) {
@@ -674,7 +706,7 @@
     } else if (m.kind === "confirm") {
       var txt = m.text, w2 = Math.max(Array.from(txt).length + 6, 24), x2 = Math.floor((S.cols - w2) / 2), y2 = Math.floor(S.rows / 2) - 2;
       fill(x2, y2, w2, 5, " ", T.popup);
-      box(x2, y2, w2, 5, T.popupFrame, true);
+      box(x2, y2, w2, 5, T.popupFrame);
       put(x2 + 3, y2 + 1, txt, T.popup);
       var yes = tr(" Да "), no = tr(" Нет "), bx = x2 + Math.floor((w2 - 12) / 2);
       put(bx, y2 + 3, yes, m.sel === 0 ? T.popupSel : T.popupDim);
@@ -682,8 +714,8 @@
     } else if (m.kind === "text") {
       var w3 = S.cols - 8, h3 = S.rows - 4, x3 = 4, y3 = 2;
       fill(x3, y3, w3, h3, " ", T.help);
-      box(x3, y3, w3, h3, T.popupFrame, true);
-      put(x3 + 2, y3, " " + m.title + " ", T.popupFrame);
+      box(x3, y3, w3, h3, T.popupFrame);
+      put(x3 + Math.floor((w3 - Array.from(m.title).length - 2) / 2), y3, " " + m.title + " ", T.popupTitle);
       var maxTop = Math.max(0, m.lines.length - (h3 - 2));
       if (m.top > maxTop) m.top = maxTop;
       for (var j = 0; j < h3 - 2; j++) {
@@ -691,11 +723,12 @@
         if (l === undefined) break;
         put(x3 + 2, y3 + 1 + j, l, T.help, w3 - 4);
       }
-      put(x3 + w3 - 22, y3 + h3 - 1, tr(" Esc — закрыть "), T.popupFrame);
+      var ec = tr(" Esc — закрыть ");
+      put(x3 + Math.floor((w3 - Array.from(ec).length) / 2), y3 + h3 - 1, ec, T.popupTitle);
     } else if (m.kind === "prompt") {
       var w4 = Math.min(S.cols - 4, 50), x4 = Math.floor((S.cols - w4) / 2), y4 = Math.floor(S.rows / 2) - 2;
       fill(x4, y4, w4, 4, " ", T.popup);
-      box(x4, y4, w4, 4, T.popupFrame, true);
+      box(x4, y4, w4, 4, T.popupFrame);
       put(x4 + 2, y4 + 1, m.text, T.popup);
       place(promptEl, x4 + 2, y4 + 2, w4 - 4);
     }
